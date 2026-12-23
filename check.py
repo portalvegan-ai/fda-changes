@@ -125,3 +125,48 @@ with open("feed.json", "w") as f:
                "categories": categories, "changes": changes[:500]}, f)
 
 print("Done. Drugs:", count, "Changes on file:", len(changes[:500]))
+
+# ---- free preview page for people (a summary and a small sample only) ----
+from html import escape
+
+totals, sample = [], []
+for category, group in sorted(categories.items()):
+    totals.append((category, len(group)))
+    for name, entry in group.items():
+        for row in entry["shortages"]:
+            if row["status"] == "Current" and len(sample) < 8 \
+                    and name not in [s[0] for s in sample]:
+                sample.append((name, category, row["days_since_first_posted"]))
+                break
+
+
+def table(head, rows):
+    cells = lambda tag, row: "".join(f"<{tag}>{escape(str(v))}</{tag}>" for v in row)
+    return ("<div class=box><table><tr>" + cells("th", head) + "</tr>"
+            + "".join("<tr>" + cells("td", r) + "</tr>" for r in rows)
+            + "</table></div>")
+
+
+page = f"""<!doctype html><html lang=en><meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>FDA shortage and recall feed</title>
+<style>
+:root{{color-scheme:light dark}}
+body{{font-family:system-ui,sans-serif;max-width:46rem;margin:auto;padding:1.5rem;line-height:1.5}}
+.big{{font-size:3rem;font-weight:700;color:#0a7d6c;margin:0}}
+.box{{overflow-x:auto}}table{{border-collapse:collapse;width:100%}}
+th,td{{text-align:left;padding:.45rem .6rem;border-bottom:1px solid #8884}}
+</style>
+<h1>FDA drug shortage and recall feed</h1>
+<p class=big>{count}</p><p>drug listings, checked {escape(now[:10])} (UTC)</p>
+<p>Full data for software and AI agents: <a href="/changes">/changes</a> (paid, test mode).</p>
+<h2>Sample of current shortages</h2>
+{table(["Drug", "Category", "Days listed"], [(n, c, d if d is not None else "?") for n, c, d in sample])}
+<h2>Listings by category</h2>
+{table(["Category", "Listings"], sorted(totals, key=lambda t: -t[1]))}
+<p><small>Source: openFDA. Test service; may be incomplete or late.
+Not for medical decisions. Confirm with FDA.</small></p>
+</html>"""
+
+with open("preview.html", "w") as f:
+    f.write(page)

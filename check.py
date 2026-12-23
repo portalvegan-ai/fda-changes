@@ -184,3 +184,19 @@ Not for medical decisions. Confirm with FDA.</small></p>
 
 with open("preview.html", "w") as f:
     f.write(page)
+
+# ---- small files, so one lookup doesn't need the whole feed ----
+import re
+import shutil
+
+shutil.rmtree("drugs", ignore_errors=True)
+os.makedirs("drugs")
+for category, group in categories.items():
+    for name, entry in group.items():
+        slug = re.sub(r"[^a-z0-9]+", "-", name).strip("-")[:100]
+        with open(f"drugs/{slug}.json", "w") as f:
+            json.dump({"drug": name, "category": category,
+                       "last_checked": now, **entry}, f)
+
+with open("updates.json", "w") as f:
+    json.dump({"last_checked": now, "changes": changes[:500]}, f)

@@ -1,0 +1,14 @@
+{
+  "last_checked": "2026-12-23T14:53:07+00:00",
+  "failed_checks": [],
+  "drugs": [
+    "bupivacaine hydrochloride",
+    "lidocaine hydrochloride",
+    "amoxicillin",
+    "albuterol sulfate",
+    "cisplatin"
+  ],
+  "source": "openFDA (api.fda.gov)",
+  "notice": "Test feed. May be incomplete or late. Not for medical decisions. Confirm with FDA.",
+  "changes": []
+}

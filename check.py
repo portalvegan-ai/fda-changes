@@ -112,9 +112,23 @@ for entry in drugs.values():
             except ValueError:
                 pass
 
+MERGE = {
+    "Anesthetics": "Anesthesia", "Antibiotics": "Anti-Infective",
+    "Heart and blood pressure": "Cardiovascular", "Cholesterol": "Cardiovascular",
+    "Blood thinners and antiplatelets": "Hematology",
+    "Cancer and immune": "Oncology", "Diabetes and weight": "Endocrinology/Metabolism",
+    "Hormones and steroids": "Endocrinology/Metabolism",
+    "Mental health and sleep": "Psychiatry", "ADHD": "Psychiatry",
+    "Seizure and nerve": "Neurology", "Stomach and nausea": "Gastroenterology",
+    "Breathing and allergy": "Pulmonary/Allergy",
+    "Pain, inflammation and migraine": "Analgesia/Addiction",
+    "Urology and prostate": "Urology",
+    "Not categorized": "Recall only, not yet categorized",
+}
 categories = {}
 for name, entry in sorted(drugs.items()):
-    categories.setdefault(entry.pop("category"), {})[name] = entry
+    category = entry.pop("category")
+    categories.setdefault(MERGE.get(category, category), {})[name] = entry
 
 count = len(drugs) - ("unmatched recalls" in drugs)
 with open("feed.json", "w") as f:
@@ -135,7 +149,7 @@ for category, group in sorted(categories.items()):
     for name, entry in group.items():
         for row in entry["shortages"]:
             if row["status"] == "Current" and len(sample) < 8 \
-                    and name not in [s[0] for s in sample]:
+                    and category not in [s[1] for s in sample]:
                 sample.append((name, category, row["days_since_first_posted"]))
                 break
 
